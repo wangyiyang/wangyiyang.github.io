@@ -114,6 +114,7 @@ exclude:
     - docs/superpowers/
     - node_modules/
     - scripts/
+    - vendor/
 plugins:
     - jekyll-github-metadata
     - rouge
