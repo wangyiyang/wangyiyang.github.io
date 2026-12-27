@@ -1,0 +1,114 @@
+name: Renew Qiniu CDN SSL Certificate
+
+on:
+  schedule:
+    - cron: "0 3 1,15 * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Force certificate issuance even if current cert has > 30 days left"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qiniu-ssl-renew
+  cancel-in-progress: false
+
+jobs:
+  renew:
+    runs-on: ubuntu-latest
+    env:
+      QINIU_AK: ${{ secrets.QINIU_AK }}
+      QINIU_SK: ${{ secrets.QINIU_SK }}
+      DP_Id: ${{ secrets.DP_Id }}
+      DP_Key: ${{ secrets.DP_Key }}
+      QINIU_DOMAINS: "www.wangyiyang.cc,wangyiyang.cc"
+      PRIMARY_DOMAIN: "www.wangyiyang.cc"
+      RENEW_BEFORE_DAYS: "30"
+      ACME_EMAIL: "wangyiyang.kk@gmail.com"
+      FORCE_RENEW: ${{ inputs.force || 'false' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate secrets
+        run: |
+          test -n "${QINIU_AK}" || { echo "QINIU_AK is missing"; exit 1; }
+          test -n "${QINIU_SK}" || { echo "QINIU_SK is missing"; exit 1; }
+          test -n "${DP_Id}" || { echo "DP_Id is missing"; exit 1; }
+          test -n "${DP_Key}" || { echo "DP_Key is missing"; exit 1; }
+
+      - name: Check current Qiniu certificate status
+        id: check
+        run: |
+          set +e
+          python3 scripts/qiniu_ssl.py check \
+            --domains "${QINIU_DOMAINS}" \
+            --min-days "${RENEW_BEFORE_DAYS}"
+          status=$?
+          set -e
+          if [ "${FORCE_RENEW}" = "true" ] || [ "${status}" -eq 10 ]; then
+            echo "needs_renewal=true" >> "${GITHUB_OUTPUT}"
+          elif [ "${status}" -eq 0 ]; then
+            echo "needs_renewal=false" >> "${GITHUB_OUTPUT}"
+          else
+            exit "${status}"
+          fi
+
+      - name: Install acme.sh
+        if: steps.check.outputs.needs_renewal == 'true'
+        run: |
+          git clone --depth 1 https://github.com/acmesh-official/acme.sh.git "${RUNNER_TEMP}/acme.sh-src"
+          (
+            cd "${RUNNER_TEMP}/acme.sh-src"
+            ./acme.sh --install --home "${RUNNER_TEMP}/acme.sh" --nocron --accountemail "${ACME_EMAIL}"
+          )
+
+      - name: Issue Let's Encrypt certificate via DNSPod
+        if: steps.check.outputs.needs_renewal == 'true'
+        run: |
+          mkdir -p "${RUNNER_TEMP}/ssl"
+          chmod 700 "${RUNNER_TEMP}/ssl"
+          "${RUNNER_TEMP}/acme.sh/acme.sh" --home "${RUNNER_TEMP}/acme.sh" \
+            --issue --dns dns_dp \
+            --keylength 2048 \
+            --server letsencrypt \
+            -d www.wangyiyang.cc -d wangyiyang.cc
+          "${RUNNER_TEMP}/acme.sh/acme.sh" --home "${RUNNER_TEMP}/acme.sh" \
+            --install-cert -d "${PRIMARY_DOMAIN}" \
+            --fullchain-file "${RUNNER_TEMP}/ssl/fullchain.pem" \
+            --key-file "${RUNNER_TEMP}/ssl/privkey.pem"
+          chmod 600 "${RUNNER_TEMP}/ssl/privkey.pem"
+
+      - name: Upload and bind certificate to Qiniu CDN
+        if: steps.check.outputs.needs_renewal == 'true'
+        run: |
+          cert_name="le-blog-$(date -u +%Y%m%d%H%M%S)"
+          python3 scripts/qiniu_ssl.py deploy \
+            --domains "${QINIU_DOMAINS}" \
+            --name "${cert_name}" \
+            --cert-file "${RUNNER_TEMP}/ssl/fullchain.pem" \
+            --key-file "${RUNNER_TEMP}/ssl/privkey.pem" \
+            --force-https \
+            --http2
+
+      - name: Verify certificate status after deploy
+        if: steps.check.outputs.needs_renewal == 'true'
+        run: |
+          python3 scripts/qiniu_ssl.py check \
+            --domains "${QINIU_DOMAINS}" \
+            --min-days "${RENEW_BEFORE_DAYS}"
+
+      - name: Clean temporary certificate files
+        if: always()
+        run: rm -rf "${RUNNER_TEMP}/ssl" "${RUNNER_TEMP}/acme.sh" "${RUNNER_TEMP}/acme.sh-src"
