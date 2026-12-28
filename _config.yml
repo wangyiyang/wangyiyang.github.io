@@ -109,6 +109,7 @@ kramdown:
     input: GFM
 highlighter: rouge
 paginate: 10
+future: true
 lsi: false
 quiet: false
 excerpt_separator: "\n\n"
