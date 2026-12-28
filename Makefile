@@ -9,6 +9,8 @@ endif
 
 QINIU_BUCKET ?= blog-wangyy
 QINIU_ACCOUNT_NAME ?= blog-wangyy
+SKILLS_REPO ?= ../skills
+SKILLS_REF ?= main
 
 # 定义目标
 all: build
@@ -19,6 +21,9 @@ build:
 check-theme:
 	bash scripts/check-theme-v21.sh all
 	$(JEKYLL) build
+
+sync-skills:
+	python3 scripts/sync_skills.py --source "$(SKILLS_REPO)" --ref "$(SKILLS_REF)"
 
 serve:
 	$(JEKYLL) serve
@@ -73,4 +78,4 @@ cdn-sync: check-qshell check-qiniu-bucket qiniu-login clean build cdn-upload
 
 syncfile: cdn-sync
 
-.PHONY: all build check-theme serve clean check-qshell check-qiniu-bucket check-qiniu-account qiniu-login cdn-upload cdn-sync syncfile
+.PHONY: all build check-theme sync-skills serve clean check-qshell check-qiniu-bucket check-qiniu-account qiniu-login cdn-upload cdn-sync syncfile

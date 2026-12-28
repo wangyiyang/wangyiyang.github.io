@@ -1,0 +1,14 @@
+# 博客侧 Agent Skills 补充配置（由 scripts/sync_skills.py 读取）
+# - exclude: 不在博客展示的 skill 名称列表（如仅限个人或暂不公开的技能）
+# - skills.<name>.note: 详情页顶部展示的博客导读备注（可选）
+# - skills.<name>.related_posts: 详情页顶部展示的关联博客文章（可选）
+
+exclude: []
+
+skills:
+  prompt-engineering:
+    related_posts:
+      - title: "Skill 的第一性原理：被低估的 Prompt 工程"
+        url: "/2026/04/09/Skill-的第一性原理被低估的-Prompt-工程/"
+      - title: "比起收藏 ClawHub 的 Skill，我为什么更喜欢自己做 Skill"
+        url: "/2026/04/09/比起收藏-ClawHub-的-Skill我为什么更喜欢自己做-Skill/"
