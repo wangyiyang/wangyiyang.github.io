@@ -41,6 +41,20 @@ layout: null
   
   <!-- 固定页面 -->
   <url>
+    <loc>{{ site.url }}/skills/</loc>
+    <lastmod>{{ site.time | date_to_xmlschema }}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  {% for skill in site.skills %}
+  <url>
+    <loc>{{ site.url }}{{ skill.url }}</loc>
+    <lastmod>{{ site.time | date_to_xmlschema }}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  {% endfor %}
+  <url>
     <loc>{{ site.url }}/archives/</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>

@@ -1,0 +1,105 @@
+{% assign ordered_skills = site.skills | sort: "sort_key" %}
+{% assign dev_count = ordered_skills | where: "domain", "dev" | size %}
+{% assign design_count = ordered_skills | where: "domain", "design" | size %}
+{% assign writing_count = ordered_skills | where: "domain", "writing" | size %}
+{% assign fin_count = ordered_skills | where: "domain", "fin" | size %}
+
+<section class="theme-section skills-catalog-section">
+    <div class="console-panel skills-quickstart">
+      <div class="console-panel-head">
+        <span>SKILLS CLI / QUICKSTART</span>
+        <span class="console-status">{{ ordered_skills | size }} AVAILABLE</span>
+      </div>
+      <div class="console-panel-body skills-quickstart-body">
+        <p class="skills-quickstart-desc">
+          所有技能以 <a href="https://github.com/wangyiyang/skills" target="_blank" rel="noopener">wangyiyang/skills</a> <code>main</code> 分支为单一真相源，使用 <a href="https://skills.sh/docs/cli" target="_blank" rel="noopener">Skills CLI</a> 按名称安装即可，不必克隆整个仓库。
+        </p>
+        <div class="skills-command-grid">
+          <div class="skill-cmd-box">
+            <span class="skill-cmd-label">查看列表</span>
+            <code class="skill-cmd-code">npx skills add wangyiyang/skills --list</code>
+            <button class="skill-copy-btn" type="button" data-copy-text="npx skills add wangyiyang/skills --list" aria-label="复制查看列表命令">复制</button>
+          </div>
+          <div class="skill-cmd-box">
+            <span class="skill-cmd-label">交互安装</span>
+            <code class="skill-cmd-code">npx skills add wangyiyang/skills</code>
+            <button class="skill-copy-btn" type="button" data-copy-text="npx skills add wangyiyang/skills" aria-label="复制交互安装命令">复制</button>
+          </div>
+        </div>
+        <p class="skills-cli-hint">
+          默认安装到当前项目；加 <code>-g</code> 安装到用户目录，加 <code>-a codex</code> 指定目标 Agent。
+        </p>
+      </div>
+    </div>
+
+    <div class="skills-toolbar" role="region" aria-label="技能筛选">
+      <div class="skills-domain-tabs" role="tablist" aria-label="按领域筛选技能">
+        <button class="skills-domain-tab is-active" type="button" role="tab" aria-selected="true" data-skill-domain-tab="all">
+          全部 <span>{{ ordered_skills | size }}</span>
+        </button>
+        {% if dev_count > 0 %}
+        <button class="skills-domain-tab" type="button" role="tab" aria-selected="false" data-skill-domain-tab="dev">
+          开发 <span>{{ dev_count }}</span>
+        </button>
+        {% endif %}
+        {% if design_count > 0 %}
+        <button class="skills-domain-tab" type="button" role="tab" aria-selected="false" data-skill-domain-tab="design">
+          设计 <span>{{ design_count }}</span>
+        </button>
+        {% endif %}
+        {% if writing_count > 0 %}
+        <button class="skills-domain-tab" type="button" role="tab" aria-selected="false" data-skill-domain-tab="writing">
+          写作 <span>{{ writing_count }}</span>
+        </button>
+        {% endif %}
+        {% if fin_count > 0 %}
+        <button class="skills-domain-tab" type="button" role="tab" aria-selected="false" data-skill-domain-tab="fin">
+          金融 <span>{{ fin_count }}</span>
+        </button>
+        {% endif %}
+      </div>
+      <div class="skills-search-wrap">
+        <label class="skills-sr-only" for="skills-search-input">按名称或用途筛选技能</label>
+        <input id="skills-search-input" class="skills-search-input" type="search" placeholder="筛选名称、领域或用途…" autocomplete="off" />
+      </div>
+    </div>
+
+    <p class="skills-result-status" id="skills-result-status" aria-live="polite">
+      共显示 {{ ordered_skills | size }} 个技能
+    </p>
+
+    <ol class="console-list skills-list" id="skills-catalog-list">
+      {% for skill in ordered_skills %}
+      {% assign search_blob = skill.skill_name | append: ' ' | append: skill.display_name | append: ' ' | append: skill.domain_label | append: ' ' | append: skill.summary | append: ' ' | append: skill.description | downcase %}
+      <li class="console-list-item skill-list-item" data-skill-domain="{{ skill.domain }}" data-skill-search="{{ search_blob | escape }}">
+        <div class="console-list-body">
+          <div class="skill-item-head">
+            <h3>
+              <a href="{{ skill.url | relative_url }}">{{ skill.skill_name }}</a>
+            </h3>
+            {% if skill.display_name and skill.display_name != skill.skill_name %}
+            <span class="skill-item-display">{{ skill.display_name }}</span>
+            {% endif %}
+            <span class="theme-tag skill-domain-tag">{{ skill.domain_label }}</span>
+          </div>
+          <p class="console-list-excerpt skill-item-summary">{{ skill.summary }}</p>
+          <div class="skill-cmd-box skill-cmd-box-inline">
+            <code class="skill-cmd-code">{{ skill.install_cmd }}</code>
+            <button class="skill-copy-btn" type="button" data-copy-text="{{ skill.install_cmd | escape }}" aria-label="复制 {{ skill.skill_name }} 安装命令">复制</button>
+          </div>
+          <div class="theme-meta skill-item-links">
+            <a href="{{ skill.url | relative_url }}">查看规范与详情 →</a>
+            <a href="{{ skill.source_url }}" target="_blank" rel="noopener">GitHub 源码 ↗</a>
+            <span>许可：{{ skill.license_label }}</span>
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+
+    <p class="skills-empty-state" id="skills-empty-state" hidden>
+      没有匹配的技能，请尝试切换领域或清空搜索关键词。
+    </p>
+</section>
+
+<script src="{{ '/assets/js/skills.js' | relative_url }}" defer></script>

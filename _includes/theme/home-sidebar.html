@@ -22,6 +22,20 @@
   </div>
 </div>
 
+{% if site.skills and site.skills.size > 0 %}
+<div class="console-panel sidebar-skills">
+  <div class="console-panel-head">
+    <span>Skills</span>
+    <span class="console-status">{{ site.skills | size }} 个可用</span>
+  </div>
+  <div class="console-panel-body">
+    <p class="sidebar-skills-meta">wangyiyang/skills</p>
+    <p>统一维护开发、设计、写作与金融 Agent Skills，支持 Skills CLI 按名一键安装。</p>
+    <a href="{{ '/skills/' | relative_url }}">浏览技能目录 →</a>
+  </div>
+</div>
+{% endif %}
+
 <div class="console-panel sidebar-topics">
   <div class="console-panel-head">
     <span>Topics</span>

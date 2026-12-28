@@ -1,0 +1,152 @@
+---
+layout: default
+---
+
+<header class="post-hero skill-hero">
+  <div class="post-hero-inner">
+    <div class="post-hero-content">
+      <div class="post-hero-brand">
+        <span>翊行代码</span>
+        <span class="post-hero-brand-state">SKILLS / {{ page.domain | upcase }}</span>
+      </div>
+      <nav class="theme-page-eyebrow skill-breadcrumb" aria-label="面包屑导航">
+        <a href="{{ '/skills/' | relative_url }}">技能</a>
+        <span class="theme-page-eyebrow-sep">/</span>
+        <span>{{ page.domain_label }}</span>
+        <span class="theme-page-eyebrow-sep">/</span>
+        <span>{{ page.skill_name }}</span>
+      </nav>
+      <h1 class="post-title">{{ page.skill_name }}</h1>
+      {% if page.display_name and page.display_name != page.skill_name %}
+      <p class="skill-hero-subtitle">{{ page.display_name }}</p>
+      {% endif %}
+      {% if page.summary %}
+      <p class="post-description">{{ page.summary }}</p>
+      {% endif %}
+      <div class="theme-tags">
+        <span class="theme-tag">{{ page.domain_label }}</span>
+        <span class="theme-tag">{{ page.repo_slug }}</span>
+        {% if page.license_label == "MIT" %}
+        <span class="theme-tag">MIT</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="theme-post-shell">
+  <article class="article-content markdown-body theme-reading">
+    <section class="console-panel skill-summary-card" aria-label="技能安装与元信息">
+      <div class="console-panel-head">
+        <span>INSTALL &amp; METADATA</span>
+        <span class="console-status">{{ page.source_ref | default: "main" }}</span>
+      </div>
+      <div class="console-panel-body skill-summary-body">
+        <div class="skill-cmd-box">
+          <span class="skill-cmd-label">安装命令</span>
+          <code class="skill-cmd-code">{{ page.install_cmd }}</code>
+          <button class="skill-copy-btn" type="button" data-copy-text="{{ page.install_cmd | escape }}" aria-label="复制安装命令">复制</button>
+        </div>
+        <p class="skills-cli-hint">
+          默认安装到当前项目；加 <code>-g</code> 安装到用户目录，加 <code>-a codex</code> 指定目标 Agent。
+        </p>
+
+        {% if page.default_prompt and page.default_prompt != "" %}
+        <div class="skill-meta-block">
+          <div class="skill-meta-label">示例提示词</div>
+          <div class="skill-cmd-box skill-prompt-box">
+            <code class="skill-cmd-code">{{ page.default_prompt }}</code>
+            <button class="skill-copy-btn" type="button" data-copy-text="{{ page.default_prompt | escape }}" aria-label="复制示例提示词">复制</button>
+          </div>
+        </div>
+        {% endif %}
+
+        <dl class="skill-meta-grid">
+          <div class="skill-meta-item">
+            <dt>所属领域</dt>
+            <dd>{{ page.domain_label }}（<code>{{ page.domain }}</code>）</dd>
+          </div>
+          <div class="skill-meta-item">
+            <dt>许可说明</dt>
+            <dd>
+              {% if page.license_url and page.license_url != "" %}
+              <a href="{{ page.license_url }}" target="_blank" rel="noopener">{{ page.license_label }}</a>
+              {% else %}
+              {{ page.license_label }}
+              {% endif %}
+            </dd>
+          </div>
+          <div class="skill-meta-item">
+            <dt>源码位置</dt>
+            <dd>
+              <a href="{{ page.source_url }}" target="_blank" rel="noopener">目录 ↗</a>
+              ·
+              <a href="{{ page.skill_md_url }}" target="_blank" rel="noopener">SKILL.md ↗</a>
+            </dd>
+          </div>
+          {% if page.bundled_items and page.bundled_items.size > 0 %}
+          <div class="skill-meta-item">
+            <dt>包含资源</dt>
+            <dd>
+              {% for item in page.bundled_items %}
+              <code>{{ item }}</code>{% unless forloop.last %} {% endunless %}
+              {% endfor %}
+            </dd>
+          </div>
+          {% endif %}
+          {% if page.package_url and page.package_url != "" %}
+          <div class="skill-meta-item">
+            <dt>分发包</dt>
+            <dd><a href="{{ page.package_url }}" target="_blank" rel="noopener">{{ page.skill_name }}.skill ↗</a></dd>
+          </div>
+          {% endif %}
+        </dl>
+
+        {% if page.disclaimer and page.disclaimer != "" %}
+        <div class="skill-callout skill-callout-warn" role="note">
+          <strong>免责提示：</strong>{{ page.disclaimer }}
+        </div>
+        {% endif %}
+
+        {% if page.note and page.note != "" %}
+        <div class="skill-callout" role="note">
+          <strong>博客备注：</strong>{{ page.note }}
+        </div>
+        {% endif %}
+
+        {% if page.related_posts and page.related_posts.size > 0 %}
+        <div class="skill-meta-block">
+          <div class="skill-meta-label">相关博客文章</div>
+          <ul class="skill-related-list">
+            {% for post_link in page.related_posts %}
+            <li><a href="{{ post_link.url | relative_url }}">{{ post_link.title }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <div class="skill-spec-divider">
+      <span>SKILL.MD 规范正文</span>
+    </div>
+
+    <div class="skill-spec-body">
+      {{ content }}
+    </div>
+
+    <div class="skill-back-nav">
+      <a class="theme-button" href="{{ '/skills/' | relative_url }}">← 返回技能目录</a>
+      <a class="theme-button" href="{{ page.source_url }}" target="_blank" rel="noopener">在 GitHub 查看源码 ↗</a>
+    </div>
+
+    {% if page.comments %}
+    <div class="comment">
+      {% include comments.html %}
+    </div>
+    {% endif %}
+  </article>
+  {% include theme/post-toc.html %}
+</main>
+
+<script src="{{ '/assets/js/skills.js' | relative_url }}" defer></script>

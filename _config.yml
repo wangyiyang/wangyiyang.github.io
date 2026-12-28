@@ -81,6 +81,10 @@ navs:
     label: 专题
 
   -
+    href: /skills/
+    label: 技能
+
+  -
     href: /projects/
     label: 项目
 
@@ -131,6 +135,9 @@ collections:
     fragments:
         output: true
         permalink: /fragment/:path/
+    skills:
+        output: true
+        permalink: /skills/:name/
 
 # ---------------- #
 #      Comments    #

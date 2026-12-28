@@ -2,37 +2,14 @@
   title: Agent 技能
   description: 面向不同场景的 AI Agent 工作流技能集合。
   projects:
-    - name: dev-agent-skills
-      repo: wangyiyang/dev-agent-skills
-      url: https://github.com/wangyiyang/dev-agent-skills
-      description: 开发场景 Agent 技能集，覆盖编码、调试、部署等环节。
-      language: Python
-      stars: 4
-      updated: 2026-07-23
-      tags: [Agent, Skills, Python]
-    - name: writing-agent-skills
-      repo: wangyiyang/writing-agent-skills
-      url: https://github.com/wangyiyang/writing-agent-skills
-      description: 写作场景 Agent 技能集，辅助内容创作与润色。
-      language: HTML
-      stars: 0
-      updated: 2026-07-26
-      tags: [Agent, Writing, Skills]
-    - name: fin-agent-skills
-      repo: wangyiyang/fin-agent-skills
-      url: https://github.com/wangyiyang/fin-agent-skills
-      description: 金融场景 Agent 技能集，面向财务分析与数据处理。
-      language: HTML
-      stars: 0
-      updated: 2026-07-23
-      tags: [Agent, Finance, Skills]
-    - name: design-agent-skills
-      repo: wangyiyang/design-agent-skills
-      url: https://github.com/wangyiyang/design-agent-skills
-      description: 设计场景 Agent 技能集，辅助 UI/UX 与视觉设计。
-      stars: 0
-      updated: 2026-07-23
-      tags: [Agent, Design, Skills]
+    - name: skills
+      repo: wangyiyang/skills
+      url: https://github.com/wangyiyang/skills
+      site_url: /skills/
+      description: 统一维护开发、设计、写作与金融四类 Agent Skills（已整合原 dev/design/writing/fin-agent-skills），支持 Skills CLI 按名一键安装。
+      language: Python / Markdown
+      updated: 2026-12-28
+      tags: [Agent, Skills, CLI, MCP]
     - name: oss-mcp
       repo: wangyiyang/oss-mcp
       url: https://github.com/wangyiyang/oss-mcp

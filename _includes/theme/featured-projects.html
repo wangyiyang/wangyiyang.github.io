@@ -18,6 +18,9 @@
             <div class="theme-meta">
               <span>{{ project.language }}</span>
               <span>Updated {{ project.updated }}</span>
+              {% if project.site_url %}
+              <a href="{{ project.site_url | relative_url }}">在线技能目录 →</a>
+              {% endif %}
             </div>
             <div class="theme-tags">
               {% for tag in project.tags %}
